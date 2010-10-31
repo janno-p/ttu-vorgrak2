@@ -1,5 +1,7 @@
 #!/usr/bin/env ruby
 
+$: << File.dirname( __FILE__) 
+
 require 'optparse'
 require 'socket'
 require 'lib/http_handler'
@@ -30,7 +32,7 @@ end
 optparse.parse!
 
 puts "The simple httpserver v. 0.1"
-puts "Coded by Janno Põldma <janno.poldma@gmail.com>"
+puts "Coded by Janno Poldma <janno.poldma@gmail.com>"
 puts ""
 
 print "Trying to bind to localhost on port #{options[:port]}... "

@@ -1,3 +1,4 @@
+require 'cgi'
 require 'time'
 
 module HttpHandler
