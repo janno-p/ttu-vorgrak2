@@ -1,16 +1,22 @@
 require 'cgi'
 require 'time'
+require 'lib/request_parser'
 
 module HttpHandler
   def handle_request(socket)
-    content = parse_request(socket)
+    request_line = socket.readline
+    puts request_line
+    
+    request = RequestParser.new(request_line)
+    puts "#{request.method} #{request.request_uri} #{request.http_version}"
 
-    if content[:method] == :not_supported
+    case request.method
+    when :get, :head
+      socket.puts construct_response_header(404, :text_plain)
+    else
       socket.puts construct_response_header(501, nil)
       return
     end
-    
-    socket.puts construct_response_header(404, :text_plain)
   rescue Exception => e
     puts "Error occured when handling the request: #{e}"
   end
@@ -81,3 +87,41 @@ private
     parsed_request
   end
 end
+
+# Initial Response Line (Status Line)
+# Three parts separated by spaces
+# HTTP/1.0 200 OK
+# HTTP/1.0 404 Not Found
+# 1) HTTP version
+# 2) A response status code
+# 3) English reason phrase
+# Notes:
+# => The HTTP version is in the same format as in the request line, "HTTP/x.x"
+# => The status code is meant to be computer-readable; the reason phrase is
+# => meant to be human-readable, and may vary
+# => The status code is a three-digit integer, and the first digit identifies
+# => the general category of response:
+# =>  1xx indicates an informational messages only
+# =>  2xx indicates success of some kind
+# =>  3xx redirects the client to another URL
+# =>  4xx indicates an error on the client's part
+# =>  5xx indicates an error on the server's part
+# The most common status codes are:
+# => 200 OK
+# =>  The request succeeded, and the resulting resource (e.g. file or script
+# =>  output) is returned in the message body.
+# => 404 Not Found
+# =>  The requested resource doesn't exist.
+# => 301 Moved Permanently
+# => 302 Moved Temporarily
+# => 303 See Other (HTTP 1.1 only)
+# =>  The resource has moved to another URL (given by the Location: response
+# =>  header), and should be automatically retrieved by the client. This is
+# =>  often used by a CGI script to redirect the browser to an existing file.
+# => 500 Server Error
+# =>  An unexpected server error. The most common cause is a server-side script
+# =>  that has bad syntax, fails, or otherwise can't run correctly.
+
+# HTTP_OK
+# HTTP_NOT_FOUND
+# HTTP_BAD_METHOD
