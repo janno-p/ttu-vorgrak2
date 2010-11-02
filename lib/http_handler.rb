@@ -12,7 +12,16 @@ module HttpHandler
 
     case request.method
     when :get, :head
-      socket.puts construct_response_header(404, :text_plain)
+      method_name = request.request_uri.split('?', 2).first
+      if method_name.eql?('/chat/asknames')
+        socket.puts construct_response_header(200, :text_plain)
+        IO.readlines('data/name_list.json').each do |line|
+          socket.puts line
+          puts line
+        end
+      else
+        socket.puts construct_response_header(404, :text_plain)
+      end
     else
       socket.puts construct_response_header(501, nil)
       return

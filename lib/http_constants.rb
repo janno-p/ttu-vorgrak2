@@ -1,5 +1,10 @@
 module HttpConstants
-  HTTP_REQUEST = {
+  TTL = 60
+  HTTP_METHOD = 'GET'
+  HTTP_VERSION = 'HTTP/1.0'
+  
+  HTTP_REQUEST =
+  {
     :get => 'GET',
     :head => 'HEAD',
     :post => 'POST',
@@ -16,7 +21,8 @@ module HttpConstants
     :trace => 'TRACE',
   }
   
-  HTTP_RESPONSE = {
+  HTTP_RESPONSE =
+  {
     # Any
     :unknown => [0, 'Unknown'],
     
